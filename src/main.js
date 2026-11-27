@@ -83,6 +83,19 @@ function bindHeroPointer(){
  canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||assembling)return;const r=canvas.getBoundingClientRect();pointer={x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};schedule();});
  canvas.addEventListener('pointerleave',()=>{pointer=null;schedule();});
 }
-function render(){app.innerHTML=header()+'<main id="main">'+route()+'</main>'+footer();document.querySelectorAll('canvas.pixel-art').forEach(paint);assembling=false;bindHeroPointer();if(document.querySelector('.hero-pixels')&&!heroSeen){heroSeen=true;assembleHero();}document.querySelectorAll('a[href^="/"]').forEach(a=>{const to=a.getAttribute('href');a.href=BASE+to;a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(to)})});}
+let immersiveFrame=0;
+function updateImmersive(){
+ immersiveFrame=0;
+ const block=document.querySelector('.immersive');
+ if(!block)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){block.style.removeProperty('--art-zoom');return;}
+ const r=block.getBoundingClientRect(),vh=window.innerHeight;
+ const progress=Math.max(0,Math.min(1,(vh-r.top)/(vh+r.height)));
+ block.style.setProperty('--art-zoom',(1.02+progress*.65).toFixed(3));
+}
+function scheduleImmersive(){if(!immersiveFrame)immersiveFrame=requestAnimationFrame(updateImmersive);}
+window.addEventListener('scroll',scheduleImmersive,{passive:true});
+window.addEventListener('resize',scheduleImmersive,{passive:true});
+function render(){app.innerHTML=header()+'<main id="main">'+route()+'</main>'+footer();document.querySelectorAll('canvas.pixel-art').forEach(paint);scheduleImmersive();assembling=false;bindHeroPointer();if(document.querySelector('.hero-pixels')&&!heroSeen){heroSeen=true;assembleHero();}document.querySelectorAll('a[href^="/"]').forEach(a=>{const to=a.getAttribute('href');a.href=BASE+to;a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(to)})});}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action],[data-filter],[data-detail],[data-add],[data-remove]');if(!b)return;if(b.dataset.action==='replay'){assembleHero();return;}if(b.dataset.action==='menu'){state.menu=!state.menu;render()}if(b.dataset.filter){state.filter=b.dataset.filter;render()}if(b.dataset.detail){state.detail=b.dataset.detail;render()}if(b.dataset.add){if(!state.cart.includes(b.dataset.add))state.cart.push(b.dataset.add);navigate('/bag')}if(b.dataset.remove){state.cart=state.cart.filter(id=>id!==b.dataset.remove);render()}});
 window.addEventListener('popstate',()=>{state.menu=false;render()});render();
