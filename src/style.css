@@ -3,3 +3,6 @@
 .detail-info h1{font-size:clamp(42px,4.5vw,64px);line-height:1.05;overflow-wrap:break-word}.detail-disclaimer{margin:16px 0 0;line-height:1.6}.thumbs{flex-wrap:wrap}.hero h1{font-size:clamp(48px,6.3vw,92px);line-height:.98}.nav{gap:20px}.about-copy h1,.about-copy h2{overflow-wrap:break-word}.art-card-bottom{flex-wrap:wrap}@media(max-width:650px){.detail-info h1{font-size:clamp(40px,10vw,54px)}.hero h1{font-size:clamp(48px,12vw,75px)}.about-copy h1,.about-copy h2{font-size:clamp(42px,10vw,62px)}.thumbs{gap:7px}.thumbs button{padding:9px;font-size:10px}}
 
 .hero-art .hero-pixels{box-shadow:none;filter:drop-shadow(7px 10px 12px #49332730)}.replay-pixels{position:absolute;bottom:16px;left:18px;border:0;background:transparent;color:#65554d;font-size:10px;padding:5px 0;letter-spacing:.03em}.replay-pixels:hover{color:#a12e34}@media(max-width:650px){.replay-pixels{left:10px;font-size:9px}.hero-art .image-index{right:10px;font-size:8px}}@media(prefers-reduced-motion:reduce){.replay-pixels{display:none}}
+
+/* Immersive artwork: scroll reveals the individual painted fragments. */
+.immersive-canvas{transform:scale(var(--art-zoom,1.02));transform-origin:50% 50%;filter:none;will-change:transform}.immersive-shade{background:rgba(28,18,21,.54)}@media(prefers-reduced-motion:reduce){.immersive-canvas{transform:none;will-change:auto}}
