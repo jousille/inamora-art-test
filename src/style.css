@@ -34,3 +34,12 @@
 .header .nav{top:100%;justify-content:flex-start;gap:24px}
 }
 @media(max-width:350px){.header .menu-button{right:10px;font-size:9px}}
+
+/* Center the footer identity above the navigation. */
+.footer-top{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;row-gap:32px;max-width:650px;margin:0 auto}
+.footer-top>div:first-child{grid-column:1/-1;text-align:center}
+.footer .logo{flex-direction:column;align-items:center;gap:9px;text-align:center}
+.footer .logo strong{line-height:1}
+.footer-top>div:not(:first-child){align-items:center;text-align:center}
+.footer-top p{margin:18px 0 0}
+@media(max-width:650px){.footer-top{column-gap:20px;row-gap:28px}}
