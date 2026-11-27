@@ -27,13 +27,15 @@ function route(){let p=path().replace(/\/$/,'')||'/';let a=p.match(/^\/artworks\
 function notFound(){return '<section class="reading"><h1>Страница не найдена</h1><a class="text-link" href="/">НА ГЛАВНУЮ ↗</a></section>'}
 function navigate(to){history.pushState({},'',BASE+to);state.menu=false;state.detail='art';window.scrollTo(0,0);render()}
 function paint(c){const a=artworks.find(x=>x.seed===Number(c.dataset.seed))||artworks[0];let ctx=c.getContext('2d'),w=360,h=480,s=12;c.width=w;c.height=h;for(let y=0;y<h/s;y++)for(let x=0;x<w/s;x++){let u=x/(w/s),v=y/(h/s),z=.48+.23*Math.sin(u*8+v*5+a.seed)+.17*Math.cos(v*9-u*4+a.seed)+.1*Math.sin(u*17+v*12),noise=Math.sin(x*127.1+y*311.7+a.seed*21)*43758.5453;noise-=Math.floor(noise);let k=Math.max(0,Math.min(a.palette.length-1,Math.floor((z+(noise-.5)*.15)*a.palette.length)));ctx.fillStyle=a.palette[k];ctx.fillRect(x*s,y*s,s,s);ctx.fillStyle='#ffffff13';ctx.fillRect(x*s,y*s,s,1);ctx.fillStyle='#00000012';ctx.fillRect(x*s+s-1,y*s,1,s)}}
-let heroFrame=0, heroSeen=false;
+let heroFrame=0, heroSeen=false, assembling=false;
 function assembleHero(){
   const canvas=document.querySelector('.hero-pixels');
   if(!canvas)return;
   cancelAnimationFrame(heroFrame);
+  assembling=false;
   paint(canvas);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  assembling=true;
   const source=document.createElement('canvas');source.width=canvas.width;source.height=canvas.height;
   source.getContext('2d').drawImage(canvas,0,0);
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s=12;
@@ -54,10 +56,33 @@ function assembleHero(){
       ctx.drawImage(source,p.x,p.y,s,s,p.x+p.dx*(1-e),p.y+p.dy*(1-e),s,s);
     }
     ctx.globalAlpha=1;
-    if(elapsed<1570)heroFrame=requestAnimationFrame(frame);else paint(canvas);
+    if(elapsed<1570)heroFrame=requestAnimationFrame(frame);else {paint(canvas);assembling=false;}
   }
   heroFrame=requestAnimationFrame(frame);
 }
-function render(){app.innerHTML=header()+'<main id="main">'+route()+'</main>'+footer();document.querySelectorAll('canvas.pixel-art').forEach(paint);if(document.querySelector('.hero-pixels')&&!heroSeen){heroSeen=true;assembleHero();}document.querySelectorAll('a[href^="/"]').forEach(a=>{const to=a.getAttribute('href');a.href=BASE+to;a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(to)})});}
+function bindHeroPointer(){
+ const canvas=document.querySelector('.hero-pixels');
+ if(!canvas||!matchMedia('(hover: hover) and (pointer: fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const source=document.createElement('canvas');source.width=canvas.width;source.height=canvas.height;source.getContext('2d').drawImage(canvas,0,0);
+ const ctx=canvas.getContext('2d'),s=12,cells=[];
+ for(let y=0;y<canvas.height;y+=s)for(let x=0;x<canvas.width;x+=s)cells.push({x,y,dx:0,dy:0});
+ let pointer=null,frame=0;
+ function tick(){
+  frame=0;if(!canvas.isConnected||assembling)return;
+  let moving=false;ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const p of cells){
+   let dx=0,dy=0;
+   if(pointer){const x=p.x+s/2-pointer.x,y=p.y+s/2-pointer.y,d=Math.hypot(x,y);if(d<65&&d>0.01){const force=13*Math.pow(1-d/65,1.4);dx=x/d*force;dy=y/d*force;}}
+   p.dx+=(dx-p.dx)*.19;p.dy+=(dy-p.dy)*.19;
+   if(Math.abs(dx-p.dx)+Math.abs(dy-p.dy)>.08)moving=true;
+   ctx.drawImage(source,p.x,p.y,s,s,p.x+p.dx,p.y+p.dy,s,s);
+  }
+  if(moving)frame=requestAnimationFrame(tick);else if(!pointer)paint(canvas);
+ }
+ function schedule(){if(!frame&&!assembling)frame=requestAnimationFrame(tick);}
+ canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||assembling)return;const r=canvas.getBoundingClientRect();pointer={x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};schedule();});
+ canvas.addEventListener('pointerleave',()=>{pointer=null;schedule();});
+}
+function render(){app.innerHTML=header()+'<main id="main">'+route()+'</main>'+footer();document.querySelectorAll('canvas.pixel-art').forEach(paint);assembling=false;bindHeroPointer();if(document.querySelector('.hero-pixels')&&!heroSeen){heroSeen=true;assembleHero();}document.querySelectorAll('a[href^="/"]').forEach(a=>{const to=a.getAttribute('href');a.href=BASE+to;a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(to)})});}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action],[data-filter],[data-detail],[data-add],[data-remove]');if(!b)return;if(b.dataset.action==='replay'){assembleHero();return;}if(b.dataset.action==='menu'){state.menu=!state.menu;render()}if(b.dataset.filter){state.filter=b.dataset.filter;render()}if(b.dataset.detail){state.detail=b.dataset.detail;render()}if(b.dataset.add){if(!state.cart.includes(b.dataset.add))state.cart.push(b.dataset.add);navigate('/bag')}if(b.dataset.remove){state.cart=state.cart.filter(id=>id!==b.dataset.remove);render()}});
 window.addEventListener('popstate',()=>{state.menu=false;render()});render();
