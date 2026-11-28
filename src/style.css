@@ -55,3 +55,6 @@
 /* Landscape hero for the first PIXELISM artwork. */
 .hero-art{aspect-ratio:4/3;min-height:0}.hero-art canvas{width:80%;height:auto}.hero{grid-template-columns:44% 56%}
 @media(max-width:650px){.hero{grid-template-columns:1fr}.hero-art{aspect-ratio:4/3;min-height:0}.hero-art canvas{width:78%}}
+
+/* Reserve a separate caption area below artwork on mobile. */
+@media(max-width:650px){.hero-art,.about-visual{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;padding:18px 12px 14px;row-gap:18px;aspect-ratio:auto}.hero-art canvas,.about-visual canvas{grid-column:1/-1;grid-row:1;width:86%;height:auto;max-width:100%;margin:0}.about-visual canvas{width:65%}.hero-art .replay-pixels,.hero-art .image-index,.about-visual .image-index{position:static;grid-row:2;margin:0;line-height:1.4}.hero-art .replay-pixels{grid-column:1;justify-self:start;padding:5px 0}.hero-art .image-index{grid-column:2;justify-self:end}.about-visual .image-index{grid-column:1/-1;justify-self:end}}
