@@ -58,3 +58,27 @@
 
 /* Reserve a separate caption area below artwork on mobile. */
 @media(max-width:650px){.hero-art,.about-visual{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;padding:18px 12px 14px;row-gap:18px;aspect-ratio:auto}.hero-art canvas,.about-visual canvas{grid-column:1/-1;grid-row:1;width:86%;height:auto;max-width:100%;margin:0}.about-visual canvas{width:65%}.hero-art .replay-pixels,.hero-art .image-index,.about-visual .image-index{position:static;grid-row:2;margin:0;line-height:1.4}.hero-art .replay-pixels{grid-column:1;justify-self:start;padding:5px 0}.hero-art .image-index{grid-column:2;justify-self:end}.about-visual .image-index{grid-column:1/-1;justify-self:end}}
+
+/* Compact editorial hierarchy across all pages. */
+.hero h1{font-size:clamp(38px,4.45vw,64px);line-height:1.04}
+.collection h1,.page-title{font-size:clamp(40px,5vw,56px);line-height:1.08}
+.reading h1{font-size:clamp(36px,4.3vw,48px);line-height:1.1;margin:20px 0 26px;text-wrap:balance}
+.detail-info h1{font-size:clamp(34px,4vw,46px);line-height:1.1}
+.section-head h2,.about-copy h1,.about-copy h2{font-size:clamp(32px,3.6vw,40px);line-height:1.1}
+.immersive-copy h2{font-size:clamp(40px,5vw,64px);line-height:1.04}
+.reading h2{font-size:30px;line-height:1.15;margin:32px 0 14px}
+.journal-card h3{font-size:28px;line-height:1.15}
+.art-card h3{font-size:26px;line-height:1.12}
+.lead{font-size:28px}
+@media(max-width:650px){
+.hero h1{font-size:clamp(30px,9vw,42px)}
+.collection h1,.page-title{font-size:38px}
+.reading h1{font-size:34px;text-wrap:wrap}
+.detail-info h1{font-size:32px}
+.section-head h2,.about-copy h1,.about-copy h2{font-size:30px}
+.immersive-copy h2{font-size:42px}
+.reading h2{font-size:25px}
+.journal-card h3{font-size:25px}
+.art-card h3{font-size:23px}
+.lead{font-size:24px}
+}
